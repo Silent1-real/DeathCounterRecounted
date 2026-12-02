@@ -1,22 +1,14 @@
 ﻿using NLog;
-using NLog.Fluent;
 using Sandbox.Game;
 using Sandbox.Game.Entities;
 using Sandbox.Game.Entities.Character;
 using Sandbox.Game.Weapons;
 using Sandbox.Game.World;
 using Sandbox.ModAPI;
-using Sandbox.ModAPI.Weapons;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
-using System.Runtime.Remoting.Contexts;
-using Torch.API.Managers;
-using Torch.API.ModAPI;
-using Torch.Mod;
-using Torch.Mod.Messages;
-using VRage.Game;
 using VRage.Game.ModAPI;
 
 namespace DeathCounterRecounted
@@ -33,7 +25,19 @@ namespace DeathCounterRecounted
         public static ulong _lastKiller;
         public static ConcurrentDictionary<ulong, int> DeathStreak = new ConcurrentDictionary<ulong, int>();
 
-        private static readonly Config Config = Core.Instance.Config;
+        private static Config Config => Core.Instance.Config;
+
+        // Guards against ArgumentOutOfRangeException when a config message list is empty.
+        private static string GetRandomMessage(List<string> messages, string listName, string fallback = "died")
+        {
+            if (messages == null || messages.Count == 0)
+            {
+                Log.Warn($"DeathCounterRecounted: '{listName}' is {(messages == null ? "null" : "empty")} — using fallback message \"{fallback}\"");
+                return fallback;
+            }
+
+            return messages[Random.Next(messages.Count)];
+        }
 
         public static void Init()
         {
@@ -85,8 +89,7 @@ namespace DeathCounterRecounted
                     currentDeathStreak >= 5 &&
                     currentDeathStreak % 5 == 0)
                 {
-                    var msg = Config.DeathStreakMessages[
-                        Random.Next(Config.DeathStreakMessages.Count)];
+                    var msg = GetRandomMessage(Config.DeathStreakMessages, "DeathStreakMessages", "COUNT death streak!");
                     msg = $"{character.DisplayName} {msg}";
                     msg = msg.Replace("COUNT", currentDeathStreak.ToString());
 
@@ -109,13 +112,13 @@ namespace DeathCounterRecounted
                         if (!Config.AnnounceCollisionDeath)
                             return;
 
-                        causeOfDeath = Config.VoxelMessages[Random.Next(Config.VoxelMessages.Count)];
+                        causeOfDeath = GetRandomMessage(Config.VoxelMessages, "VoxelMessages", "collided with terrain");
                         victim = string.Empty;
                         attackingIdentity = character.GetIdentity();
                         break;
                     case MyCubeGrid grid:
                         if (!Config.AnnounceCollisionDeath) return;
-                        causeOfDeath = Config.GridMessages[Random.Next(Config.GridMessages.Count)];
+                        causeOfDeath = GetRandomMessage(Config.GridMessages, "GridMessages", "was crushed by a grid");
                         attackingIdentity = MySession.Static.Players.TryGetIdentity(grid.BigOwners.FirstOrDefault());
                         break;
                     case IMyHandheldGunObject<MyGunBase> rifle:
@@ -129,7 +132,7 @@ namespace DeathCounterRecounted
             }
             if (causeOfDeath.Equals("suicide", StringComparison.OrdinalIgnoreCase) && Config.AnnounceSuicide)
             {
-                causeOfDeath = Config.SuicideMessages[Random.Next(Config.SuicideMessages.Count)];
+                causeOfDeath = GetRandomMessage(Config.SuicideMessages, "SuicideMessages", "gave up");
                 victim = string.Empty;
                 attackingIdentity = character.GetIdentity();
             }
@@ -137,42 +140,41 @@ namespace DeathCounterRecounted
             if (causeOfDeath.Equals("lowpressure", StringComparison.OrdinalIgnoreCase))
             {
                 if (!Config.AnnounceSuffocationDeath) return;
-                causeOfDeath = Config.SuffocationMessages[Random.Next(Config.SuffocationMessages.Count)];
+                causeOfDeath = GetRandomMessage(Config.SuffocationMessages, "SuffocationMessages", "ran out of air");
                 victim = string.Empty;
                 attackingIdentity = character.GetIdentity();
             }
 
             if (causeOfDeath.Equals("Hunger", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.HungerMessages[Random.Next(Config.HungerMessages.Count)];
+                causeOfDeath = GetRandomMessage(Config.HungerMessages, "HungerMessages", "starved");
                 victim = string.Empty;
                 attackingIdentity = character.GetIdentity();
             }
 
             if (causeOfDeath.Equals("Radioactivity", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.RadioactivityMessages[Random.Next(Config.RadioactivityMessages.Count)];
+                causeOfDeath = GetRandomMessage(Config.RadioactivityMessages, "RadioactivityMessages", "succumbed to radiation");
                 victim = string.Empty;
                 attackingIdentity = character.GetIdentity();
             }
             if (causeOfDeath.Equals("Environment", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.EnvironmentMessages[Random.Next(Config.EnvironmentMessages.Count)];
+                causeOfDeath = GetRandomMessage(Config.EnvironmentMessages, "EnvironmentMessages", "was claimed by the environment");
                 victim = string.Empty;
                 attackingIdentity = character.GetIdentity();
             }
 
             if (causeOfDeath.Equals("Weather", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.WeatherMessages[Random.Next(Config.WeatherMessages.Count)];
+                causeOfDeath = GetRandomMessage(Config.WeatherMessages, "WeatherMessages", "was struck down by the weather");
                 victim = string.Empty;
                 attackingIdentity = character.GetIdentity();
             }
             if (causeOfDeath.Equals("Spider", StringComparison.OrdinalIgnoreCase) ||
                 causeOfDeath.Equals("Wolf", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.CreatureDeathMessages[
-                    Random.Next(Config.CreatureDeathMessages.Count)];
+                causeOfDeath = GetRandomMessage(Config.CreatureDeathMessages, "CreatureDeathMessages", "was mauled");
 
                 victim = string.Empty;
 
@@ -183,32 +185,32 @@ namespace DeathCounterRecounted
 
             if (causeOfDeath.Equals("Bullet", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.ProjectileMessages[Random.Next(Config.ProjectileMessages.Count)]; ;
+                causeOfDeath = GetRandomMessage(Config.ProjectileMessages, "ProjectileMessages", "was shot");
             }
 
             if (causeOfDeath.Equals("Weld", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.WeldMessages[Random.Next(Config.WeldMessages.Count)]; ;
+                causeOfDeath = GetRandomMessage(Config.WeldMessages, "WeldMessages", "was welded to death");
             }
 
             if (causeOfDeath.Equals("Drill", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.DrillMessages[Random.Next(Config.DrillMessages.Count)]; ;
+                causeOfDeath = GetRandomMessage(Config.DrillMessages, "DrillMessages", "was drilled");
             }
 
             if (causeOfDeath.Equals("Explosion", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.ExplosionMessages[Random.Next(Config.ExplosionMessages.Count)]; ;
+                causeOfDeath = GetRandomMessage(Config.ExplosionMessages, "ExplosionMessages", "was blown up");
             }
 
             if (causeOfDeath.Equals("Grind", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.GrindMessages[Random.Next(Config.GrindMessages.Count)]; ;
+                causeOfDeath = GetRandomMessage(Config.GrindMessages, "GrindMessages", "was ground up");
             }
 
             if (causeOfDeath.Equals("Thruster", StringComparison.OrdinalIgnoreCase))
             {
-                causeOfDeath = Config.ThrusterMessages[Random.Next(Config.ThrusterMessages.Count)]; ;
+                causeOfDeath = GetRandomMessage(Config.ThrusterMessages, "ThrusterMessages", "was cooked by a thruster");
                 victim = string.Empty;
                 attackingIdentity = character.GetIdentity();
             }

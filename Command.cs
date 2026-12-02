@@ -11,7 +11,7 @@ using VRage.Game.ModAPI;
 namespace DeathCounterRecounted
 {
     [Category("death")]
-    public class Command:CommandModule
+    public class Command : CommandModule
     {
         [Command("count", "Shows how many times user have died since start/restart")]
         [Permission(MyPromoteLevel.None)]
@@ -24,7 +24,7 @@ namespace DeathCounterRecounted
                 Context.Respond("No death since start");
                 return;
             }
-            
+
             var sb = new StringBuilder();
             sb.AppendLine();
             foreach (var death in DamagePatch.DeathCounterRecounted)
@@ -41,7 +41,7 @@ namespace DeathCounterRecounted
                 return;
             }
 
-            ModCommunication.SendMessageTo(new DialogMessage("Death Counter", null,sb.ToString()),Context.Player.SteamUserId);
+            ModCommunication.SendMessageTo(new DialogMessage("Death Counter", null, sb.ToString()), Context.Player.SteamUserId);
         }
     }
 }
