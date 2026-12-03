@@ -9,7 +9,7 @@ namespace DeathCounterRecounted
     public class Config : ViewModel
     {
         private List<string> _voxelMessages;
-        [Display(Order = 6, Name = "Voxel Messages", Description = " Random messages for Death caused by Hiting the voxels")]
+        [Display(Order = 8, Name = "Voxel Messages", Description = " Random messages for Death caused by Hiting the voxels")]
         public List<string> VoxelMessages
         {
             get => _voxelMessages;
@@ -17,7 +17,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _drillMessages;
-        [Display(Order = 7, Name = "Drill Messages", Description = "Random messages for Death caused by Drill")]
+        [Display(Order = 9, Name = "Drill Messages", Description = "Random messages for Death caused by Drill")]
         public List<string> DrillMessages
         {
             get => _drillMessages;
@@ -25,7 +25,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _explosionMessages;
-        [Display(Order = 8, Name = "Explosion Messages", Description = "Random messages for Death caused by Explosion")]
+        [Display(Order = 10, Name = "Explosion Messages", Description = "Random messages for Death caused by Explosion")]
         public List<string> ExplosionMessages
         {
             get => _explosionMessages;
@@ -33,7 +33,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _grindMessages;
-        [Display(Order = 9, Name = "Grind Messages", Description = "Random messages for Death caused by Grinder")]
+        [Display(Order = 11, Name = "Grind Messages", Description = "Random messages for Death caused by Grinder")]
         public List<string> GrindMessages
         {
             get => _grindMessages;
@@ -41,7 +41,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _weldMessages;
-        [Display(Order = 10, Name = "Weld Messages", Description = "Random messages for Death caused by Welder")]
+        [Display(Order = 12, Name = "Weld Messages", Description = "Random messages for Death caused by Welder")]
         public List<string> WeldMessages
         {
             get => _weldMessages;
@@ -49,7 +49,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _thrusterMessages;
-        [Display(Order = 11, Name = "Thruster Messages", Description = "Random messages for Death caused by Thruster")]
+        [Display(Order = 13, Name = "Thruster Messages", Description = "Random messages for Death caused by Thruster")]
         public List<string> ThrusterMessages
         {
             get => _thrusterMessages;
@@ -57,7 +57,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _suicideMessages;
-        [Display(Order = 12, Name = "Suicide Messages", Description = "Random Messages for Death caused by Suicide")]
+        [Display(Order = 14, Name = "Suicide Messages", Description = "Random Messages for Death caused by Suicide")]
         public List<string> SuicideMessages
         {
             get => _suicideMessages;
@@ -65,7 +65,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _gridmessages;
-        [Display(Order = 13, Name = "Grid Messages", Description = "Random Messages for Death caused by coliding to a grid")]
+        [Display(Order = 15, Name = "Grid Messages", Description = "Random Messages for Death caused by coliding to a grid")]
         public List<string> GridMessages
         {
             get => _gridmessages;
@@ -73,7 +73,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _suffocationmessages;
-        [Display(Order = 14, Name = "Suffocation Messages", Description = "Random Messages for Death caused by Suffocation ")]
+        [Display(Order = 16, Name = "Suffocation Messages", Description = "Random Messages for Death caused by Suffocation ")]
         public List<string> SuffocationMessages
         {
             get => _suffocationmessages;
@@ -81,7 +81,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _projectilemessages;
-        [Display(Order = 15, Name = "Projectile Messages", Description = "Random Messages for Death caused by bullets")]
+        [Display(Order = 17, Name = "Projectile Messages", Description = "Random Messages for Death caused by bullets")]
         public List<string> ProjectileMessages
         {
             get => _projectilemessages;
@@ -89,7 +89,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _hungermessages;
-        [Display(Order = 16, Name = "Hunger Messages", Description = "Random Messages for Death caused by Starvation")]
+        [Display(Order = 18, Name = "Hunger Messages", Description = "Random Messages for Death caused by Starvation")]
         public List<string> HungerMessages
         {
             get => _hungermessages;
@@ -97,7 +97,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _radioactivitymessages;
-        [Display(Order = 17, Name = "Raditaion Messages", Description = "Random Messages for Death caused by Radition exposure")]
+        [Display(Order = 19, Name = "Radioactivity Messages", Description = "Random Messages for Death caused by Radioactive exposure")]
         public List<string> RadioactivityMessages
         {
             get => _radioactivitymessages;
@@ -105,7 +105,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _weathermessages;
-        [Display(Order = 18, Name = "Weather Messages", Description = "Random Messages for Death caused by Weather")]
+        [Display(Order = 20, Name = "Weather Messages", Description = "Random Messages for Death caused by Weather")]
         public List<string> WeatherMessages
         {
             get => _weathermessages;
@@ -113,7 +113,7 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _environmentmessages;
-        [Display(Order = 19, Name = "Environmental Messages", Description = "Random Messages for Death caused by Environmental")]
+        [Display(Order = 21, Name = "Environmental Messages", Description = "Random Messages for Death caused by Environmental")]
         public List<string> EnvironmentMessages
         {
             get => _environmentmessages;
@@ -121,14 +121,14 @@ namespace DeathCounterRecounted
         }
 
         private List<string> _creaturemessages;
-        [Display(Order = 20, Name = "Creature Death Messages", Description = "Random Messages for Death caused by NPC Animals")]
+        [Display(Order = 22, Name = "Creature Death Messages", Description = "Random Messages for Death caused by NPC Animals")]
         public List<string> CreatureDeathMessages
         {
             get => _creaturemessages;
             set => SetValue(ref _creaturemessages, value);
         }
         private List<string> _deathstreakmessages;
-        [Display(Order = 21, Name = "Death Streak Messages", Description =
+        [Display(Order = 23, Name = "Death Streak Messages", Description =
             "Random Messages for when players die 5 in row the Keyword COUNT is used to place number of death happend to player which you can use it depending to your message")]
         public List<string> DeathStreakMessages
         {
@@ -176,6 +176,9 @@ namespace DeathCounterRecounted
         private bool _announceCollisionDeath = true;
         private bool _announceSuffocationDeath = true;
         private bool _announceDeathStreak = true;
+        private bool _announceNPCKills = true;
+        private bool _announceNPCDeaths = true;
+
 
         [Display(Order = 1, Name = "Enable Death Counter Recounted", Description = "Enable or disable the Death Counter Recounted.")]
         public bool Enable
@@ -228,5 +231,26 @@ namespace DeathCounterRecounted
                 OnPropertyChanged();
             }
         }
+        [Display(Order = 6, Name = "Announce NPC Kills", Description = "Announce when NPCs kill players.")]
+        public bool AnnounceNPCKills
+        {
+            get => _announceNPCKills;
+            set
+            {
+                _announceNPCKills = value;
+                OnPropertyChanged();
+            }
+        }
+        [Display(Order = 7, Name = "Announce NPC Deaths", Description = "Announce when players kill NPCs. Also disables kill streak for these kills.")]
+        public bool AnnounceNPCDeaths
+        {
+            get => _announceNPCDeaths;
+            set
+            {
+                _announceNPCDeaths = value;
+                OnPropertyChanged();
+            }
+        }
+
     }
 }

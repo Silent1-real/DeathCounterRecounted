@@ -38,6 +38,12 @@ namespace DeathCounterRecounted
         public static ConcurrentDictionary<ulong, int> DeathStreak = new ConcurrentDictionary<ulong, int>();
 
         private static Config Config => Core.Instance.Config;
+        
+        private static bool IsPlayerReal(ulong steamId)
+        {
+            var player = MySession.Static.Players.GetPlayerById(new MyPlayer.PlayerId(steamId));
+            return player != null && player.IsRealPlayer;
+        }
 
         // Guards against ArgumentOutOfRangeException when a config message list is empty.
         private static string GetRandomMessage(List<string> messages, string listName, string fallback = "died")
@@ -79,12 +85,12 @@ namespace DeathCounterRecounted
             victim = character?.DisplayName;
             if (info.Type != null) causeOfDeath = info.Type.String;
             // Debug: identify projectile damage types and ammo subtypes
-            string damageType = info.Type.String ?? "Unknown";
-            string extraInfo = info.ExtraInfo.HasValue
-                ? info.ExtraInfo.Value.String
-                : "None";
+           // string damageType = info.Type.String ?? "Unknown";
+           // string extraInfo = info.ExtraInfo.HasValue
+             //   ? info.ExtraInfo.Value.String
+               // : "None";
 
-            Log.Info($"DAMAGE DEBUG | Type: {damageType} | ExtraInfo: {extraInfo}");
+            //Log.Info($"DAMAGE DEBUG | Type: {damageType} | ExtraInfo: {extraInfo}");
             var attackingIdentity = MySession.Static.Players.TryGetIdentity(info.AttackerId);
 
             // now removing suicide from death streak means pressing backspace wont increase ur death streak.
@@ -116,8 +122,12 @@ namespace DeathCounterRecounted
                     SendServerMessage(msg);
                 }
             }
+            Log.Info($"ATTACKER DEBUG | Raw AttackerId: {info.AttackerId}");
+
             if (MyEntities.TryGetEntityById(info.AttackerId, out var attacker, true))
             {
+                Log.Info($"ATTACKER DEBUG | ID: {info.AttackerId} | Entity Type: {attacker?.GetType().FullName ?? "NULL"}");
+
                 switch (attacker)
                 {
                     case MyCubeBlock block:
@@ -198,21 +208,15 @@ namespace DeathCounterRecounted
 
                 victim = string.Empty;
 
-                // Make victim appear as the "actor" in the message
                 attackingIdentity = character.GetIdentity();
             }
 
             Log.Info($"DAMAGE DEBUG | Cause: {causeOfDeath} | Attacker: {(attackingIdentity?.DisplayName ?? "NULL")}");
 
-            if (causeOfDeath.Equals("Rocket", StringComparison.OrdinalIgnoreCase))
-            {
-                causeOfDeath = GetRandomMessage(Config.ProjectileMessages, "ProjectileMessages", "was shot");
-                attackingIdentity = character.GetIdentity();
-            }
-
             if (attackingIdentity == null) return;
 
-            if (causeOfDeath.Equals("Bullet", StringComparison.OrdinalIgnoreCase))
+            if (causeOfDeath.Equals("Bullet", StringComparison.OrdinalIgnoreCase) ||
+                    causeOfDeath.Equals("Rocket", StringComparison.OrdinalIgnoreCase))
             {
                 causeOfDeath = GetRandomMessage(Config.ProjectileMessages, "ProjectileMessages", "was shot");
             }
@@ -244,18 +248,41 @@ namespace DeathCounterRecounted
                 attackingIdentity = character.GetIdentity();
             }
 
+            // If the attacker is a player, get their Steam ID
+
             var attackerSteamId = MySession.Static.Players.TryGetSteamId(attackingIdentity.IdentityId);
 
-            Log.Info($"DeathCounterRecounted DEBUG | FinalMessage={attackingIdentity.DisplayName} {causeOfDeath} {victim}");
+            // Check if the victim and attacker are real players
 
-            SendServerMessage($"{attackingIdentity.DisplayName} {causeOfDeath} {victim}");
+            bool victimIsRealPlayer = victim_is_real_player;
+            bool attackerIsRealPlayer = IsPlayerReal(attackerSteamId);
+
+            // NPC killed a player
+            if (victimIsRealPlayer && !attackerIsRealPlayer && !Config.AnnounceNPCKills)
+                return;
+
+            // Player killed an NPC
+            if (!victimIsRealPlayer && attackerIsRealPlayer && !Config.AnnounceNPCDeaths)
+                return;
+
+            if (!victimIsRealPlayer)
+                victim = $"NPC {victim}";
+            string attackerName = attackerIsRealPlayer ? attackingIdentity.DisplayName : $"NPC {attackingIdentity.DisplayName}";
+
+            Log.Info($"DeathCounterRecounted DEBUG | FinalMessage={attackerName} {causeOfDeath} {victim}");
+
+            SendServerMessage($"{attackerName} {causeOfDeath} {victim}");
 
             if (DeathCounterRecounted.TryGetValue(steamId, out var deaths))
             {
                 Log.Info($"{character.DisplayName} died = {deaths} total death");
             }
+            if (!attackerIsRealPlayer)
+                return;
+
             if (((steamId <= 0 || attackerSteamId <= 0) && string.IsNullOrEmpty(victim)) ||
                 steamId == attackerSteamId) return;
+
             DeathStreak.TryRemove(attackerSteamId, out _);
             if (_lastKiller == attackerSteamId)
             {
