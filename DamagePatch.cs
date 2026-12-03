@@ -140,12 +140,12 @@ namespace DeathCounterRecounted
                 attackingIdentity = MySession.Static.Players.TryGetIdentity(shooterId);
             }
 
-            Log.Info($"ATTACKER DEBUG | Raw AttackerId: {info.AttackerId}");
+            //Log.Info($"ATTACKER DEBUG | Raw AttackerId: {info.AttackerId}");
 
             if (MyEntities.TryGetEntityById(info.AttackerId, out var attacker, true))
             {
 
-                Log.Info($"ATTACKER DEBUG | ID: {info.AttackerId} | Entity Type: {attacker?.GetType().FullName ?? "NULL"}");
+                //Log.Info($"ATTACKER DEBUG | ID: {info.AttackerId} | Entity Type: {attacker?.GetType().FullName ?? "NULL"}");
 
                 switch (attacker)
                 {
@@ -230,7 +230,7 @@ namespace DeathCounterRecounted
                 attackingIdentity = character.GetIdentity();
             }
 
-            Log.Info($"DAMAGE DEBUG | Cause: {causeOfDeath} | Attacker: {(attackingIdentity?.DisplayName ?? "NULL")}");
+           // Log.Info($"DAMAGE DEBUG | Cause: {causeOfDeath} | Attacker: {(attackingIdentity?.DisplayName ?? "NULL")}");
 
             if (attackingIdentity == null) return;
 
