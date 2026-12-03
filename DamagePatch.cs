@@ -9,12 +9,24 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using VRage.Game;
 using VRage.Game.ModAPI;
 
 namespace DeathCounterRecounted
 {
+
     public static class DamagePatch
     {
+        private static void SendServerMessage(string message)
+        {
+
+            Core.ChatManager.SendMessageAsOther(
+                null,
+                message,
+                default(VRageMath.Color),
+                0uL
+            );
+        }
 
         private static readonly Random Random = new Random();
 
@@ -38,7 +50,6 @@ namespace DeathCounterRecounted
 
             return messages[Random.Next(messages.Count)];
         }
-
         public static void Init()
         {
             if (_init) return;
@@ -67,12 +78,12 @@ namespace DeathCounterRecounted
             if (character.Integrity - info.Amount > 0) return;
             victim = character?.DisplayName;
             if (info.Type != null) causeOfDeath = info.Type.String;
-
-                // Debug: identify projectile damage types and ammo subtypes
-                string damageType = info.Type?.String ?? "Unknown";
+            // Debug: identify projectile damage types and ammo subtypes
+            string damageType = info.Type.String ?? "Unknown";
             string extraInfo = info.ExtraInfo.HasValue
                 ? info.ExtraInfo.Value.String
                 : "None";
+
             Log.Info($"DAMAGE DEBUG | Type: {damageType} | ExtraInfo: {extraInfo}");
             var attackingIdentity = MySession.Static.Players.TryGetIdentity(info.AttackerId);
 
@@ -97,10 +108,12 @@ namespace DeathCounterRecounted
                     currentDeathStreak % 5 == 0)
                 {
                     var msg = GetRandomMessage(Config.DeathStreakMessages, "DeathStreakMessages", "COUNT death streak!");
+
                     msg = $"{character.DisplayName} {msg}";
+
                     msg = msg.Replace("COUNT", currentDeathStreak.ToString());
 
-                    MyVisualScriptLogicProvider.SendChatMessage(msg);
+                    SendServerMessage(msg);
                 }
             }
             if (MyEntities.TryGetEntityById(info.AttackerId, out var attacker, true))
@@ -188,6 +201,15 @@ namespace DeathCounterRecounted
                 // Make victim appear as the "actor" in the message
                 attackingIdentity = character.GetIdentity();
             }
+
+            Log.Info($"DAMAGE DEBUG | Cause: {causeOfDeath} | Attacker: {(attackingIdentity?.DisplayName ?? "NULL")}");
+
+            if (causeOfDeath.Equals("Rocket", StringComparison.OrdinalIgnoreCase))
+            {
+                causeOfDeath = GetRandomMessage(Config.ProjectileMessages, "ProjectileMessages", "was shot");
+                attackingIdentity = character.GetIdentity();
+            }
+
             if (attackingIdentity == null) return;
 
             if (causeOfDeath.Equals("Bullet", StringComparison.OrdinalIgnoreCase))
@@ -226,7 +248,8 @@ namespace DeathCounterRecounted
 
             Log.Info($"DeathCounterRecounted DEBUG | FinalMessage={attackingIdentity.DisplayName} {causeOfDeath} {victim}");
 
-            MyVisualScriptLogicProvider.SendChatMessage($"{attackingIdentity.DisplayName} {causeOfDeath} {victim}");
+            SendServerMessage($"{attackingIdentity.DisplayName} {causeOfDeath} {victim}");
+
             if (DeathCounterRecounted.TryGetValue(steamId, out var deaths))
             {
                 Log.Info($"{character.DisplayName} died = {deaths} total death");
@@ -238,7 +261,7 @@ namespace DeathCounterRecounted
             {
                 KillStreak.AddOrUpdate(attackerSteamId, 2, (l, i) => i + 1);
 
-                MyVisualScriptLogicProvider.SendChatMessage($"{attackingIdentity.DisplayName} on {KillStreak[attackerSteamId]} kill streak");
+                SendServerMessage($"{attackingIdentity.DisplayName} on {KillStreak[attackerSteamId]} kill streak");
 
 
             }

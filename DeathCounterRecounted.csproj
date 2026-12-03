@@ -63,6 +63,10 @@
     <Reference Include="VRage.Game">
       <HintPath>..\..\Silent1 Plugin shinanigans\torch-server\DedicatedServer64\VRage.Game.dll</HintPath>
     </Reference>
+    <Reference Include="VRage.Math, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\Silent1 Plugin shinanigans\torch-server\DedicatedServer64\VRage.Math.dll</HintPath>
+    </Reference>
     <Reference Include="VRage.Network">
       <HintPath>..\..\Silent1 Plugin shinanigans\torch-server\DedicatedServer64\VRage.Network.dll</HintPath>
       <Private>true</Private>

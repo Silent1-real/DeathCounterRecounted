@@ -1,25 +1,13 @@
 ﻿using NLog;
-using Sandbox.Engine.Utils;
-using Sandbox.Game.Multiplayer;
-using Sandbox.Game.World;
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Controls;
-using System.Xml.Serialization;
 using Torch;
 using Torch.API;
 using Torch.API.Managers;
 using Torch.API.Plugins;
 using Torch.API.Session;
 using Torch.Session;
-using Torch.Utils;
 using Torch.Views;
-using VRage.Game.ModAPI;
 
 namespace DeathCounterRecounted
 {
@@ -53,7 +41,6 @@ namespace DeathCounterRecounted
             Instance = this;
 
             _sessionManager = Torch.Managers.GetManager<TorchSessionManager>();
-            ChatManager = Torch.Managers.GetManager<IChatManagerServer>();
 
             if (_sessionManager != null)
                 _sessionManager.SessionStateChanged += SessionChanged;
@@ -90,6 +77,9 @@ namespace DeathCounterRecounted
                     break;
                 case TorchSessionState.Loaded:
                     Log.Info("Game session loaded.");
+
+                    ChatManager = session.Managers.GetManager<IChatManagerServer>();
+
                     DamagePatch.Init();
                     break;
                 case TorchSessionState.Unloading:
