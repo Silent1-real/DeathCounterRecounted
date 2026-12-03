@@ -83,6 +83,7 @@ namespace DeathCounterRecounted
                     DamagePatch.Init();
                     break;
                 case TorchSessionState.Unloading:
+                    DamagePatch.Shutdown();
                     break;
                 case TorchSessionState.Unloaded:
                     break;

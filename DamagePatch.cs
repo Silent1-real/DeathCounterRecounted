@@ -63,6 +63,15 @@ namespace DeathCounterRecounted
             _init = true;
 
             MyAPIGateway.Session.DamageSystem.RegisterBeforeDamageHandler(1, ProcessDamage);
+            MissileTracker.Register();
+        }
+
+        public static void Shutdown()
+        {
+            if (!_init) return;
+
+            MissileTracker.Unregister();
+            _init = false;
         }
 
         private static void ProcessDamage(object target, ref MyDamageInformation info)
@@ -70,6 +79,7 @@ namespace DeathCounterRecounted
             var character = target as MyCharacter;
             if (character == null)
                 return;
+
             var identity = character.GetIdentity();
 
             if (identity == null)
@@ -122,10 +132,19 @@ namespace DeathCounterRecounted
                     SendServerMessage(msg);
                 }
             }
+
+            if (info.AttackerId == 0 &&
+                causeOfDeath.Equals("Rocket", StringComparison.OrdinalIgnoreCase) &&
+                    MissileTracker.TryGetShooter(character.EntityId, out var shooterId))
+            {
+                attackingIdentity = MySession.Static.Players.TryGetIdentity(shooterId);
+            }
+
             Log.Info($"ATTACKER DEBUG | Raw AttackerId: {info.AttackerId}");
 
             if (MyEntities.TryGetEntityById(info.AttackerId, out var attacker, true))
             {
+
                 Log.Info($"ATTACKER DEBUG | ID: {info.AttackerId} | Entity Type: {attacker?.GetType().FullName ?? "NULL"}");
 
                 switch (attacker)

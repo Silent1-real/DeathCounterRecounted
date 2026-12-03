@@ -78,6 +78,7 @@
     <Compile Include="Config.cs" />
     <Compile Include="Core.cs" />
     <Compile Include="DamagePatch.cs" />
+    <Compile Include="MissileTracker.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="VeryPersistent.cs" />
   </ItemGroup>
