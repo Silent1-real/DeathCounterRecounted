@@ -67,6 +67,13 @@ namespace DeathCounterRecounted
             if (character.Integrity - info.Amount > 0) return;
             victim = character?.DisplayName;
             if (info.Type != null) causeOfDeath = info.Type.String;
+
+                // Debug: identify projectile damage types and ammo subtypes
+                string damageType = info.Type?.String ?? "Unknown";
+            string extraInfo = info.ExtraInfo.HasValue
+                ? info.ExtraInfo.Value.String
+                : "None";
+            Log.Info($"DAMAGE DEBUG | Type: {damageType} | ExtraInfo: {extraInfo}");
             var attackingIdentity = MySession.Static.Players.TryGetIdentity(info.AttackerId);
 
             // now removing suicide from death streak means pressing backspace wont increase ur death streak.
