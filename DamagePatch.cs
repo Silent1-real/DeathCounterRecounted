@@ -284,9 +284,7 @@ namespace DeathCounterRecounted
             if (!victimIsRealPlayer && attackerIsRealPlayer && !Config.AnnounceNPCDeaths)
                 return;
 
-            if (!victimIsRealPlayer)
-                victim = $"NPC {victim}";
-            string attackerName = attackerIsRealPlayer ? attackingIdentity.DisplayName : $"NPC {attackingIdentity.DisplayName}";
+            string attackerName = attackingIdentity.DisplayName;
 
             Log.Info($"DeathCounterRecounted DEBUG | FinalMessage={attackerName} {causeOfDeath} {victim}");
 
